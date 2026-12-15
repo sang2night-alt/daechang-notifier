@@ -8472,7 +8472,14 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
 
       initAutoSyncSystem();
 
-      if (savedClass) {
+      // Shared farewell rolling-paper QR link: open the common board without class selection.
+      // Normal visitors still use the original class selection workflow.
+      const qrRollingPaperEntry = new URLSearchParams(window.location.search).get('page') === 'rollingpaper';
+      if (qrRollingPaperEntry) {
+        clearStartupClassSelectionTimer();
+        closeClassSelectModal();
+        switchTab('rollingpaper');
+      } else if (savedClass) {
         startStartupClassReselection(savedClass);
       } else {
         openClassSelectModal();
