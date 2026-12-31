@@ -928,7 +928,8 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
           <button onclick="addClassSchedule()" class="bg-indigo-600 text-white rounded-xl px-5 py-3 font-bold text-sm">+ 등록</button>
         </div>
         <div id="classschedule-status" class="text-xs text-slate-500 mt-3" aria-live="polite"></div>
-        <div id="classschedule-list" class="space-y-2 mt-4"></div>
+        <div class="text-xs font-extrabold text-slate-600 mt-5 mb-2">전체 등록 일정 · 날짜순</div>
+        <div id="classschedule-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -8432,30 +8433,56 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
     function renderClassSchedule() {
       const input=document.getElementById('classschedule-date');if(!input)return;
       if(!input.value)input.value=getLocalDateKey();
-      const date=input.value;
-      const items=Object.entries(classScheduleItems).filter(([,v])=>v && v.date===date).sort((a,b)=>a[0].localeCompare(b[0]));
+      // 관리 화면에서는 날짜 입력과 무관하게 등록한 모든 학급 일정을 보여줍니다.
+      // 날짜 입력은 새 일정의 등록 날짜 선택에만 사용합니다.
+      const items=Object.entries(classScheduleItems)
+        .filter(([,v])=>v && typeof v.date==='string')
+        .sort((a,b)=>a[1].date.localeCompare(b[1].date) || a[0].localeCompare(b[0]));
       const label=document.getElementById('classschedule-class-label');if(label)label.textContent=`${state.className} · `;
       const list=document.getElementById('classschedule-list');
-      if(list){list.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='text-sm text-slate-400 py-4';p.textContent='선택한 날짜에 등록된 할 일이 없습니다.';list.append(p);}
-      items.forEach(([id,item])=>{const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 border border-slate-200';
-        const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','완료');check.onchange=()=>updateClassSchedule(id,'toggle');
-        const title=document.createElement('span');title.className='flex-1 min-w-[120px] text-sm font-semibold'+(item.done?' line-through text-slate-400':'');title.textContent=item.title;
-        const edit=document.createElement('button');edit.className='text-xs font-bold text-indigo-600 px-2 py-1';edit.textContent='수정';edit.onclick=()=>updateClassSchedule(id,'edit');
-        const del=document.createElement('button');del.className='text-xs font-bold text-rose-600 px-2 py-1';del.textContent='삭제';del.onclick=()=>updateClassSchedule(id,'delete');row.append(check,title,edit,del);list.append(row);});}
+      if(list){
+        list.replaceChildren();
+        if(!items.length){
+          const p=document.createElement('p');p.className='text-sm text-slate-400 py-4';
+          p.textContent='등록된 할 일이 없습니다.';list.append(p);
+        }
+        let previousDate='';
+        items.forEach(([id,item])=>{
+          if(item.date!==previousDate){
+            const heading=document.createElement('div');
+            heading.className='text-xs sm:text-sm font-extrabold text-indigo-700 pt-4 pb-1 border-b border-indigo-100';
+            heading.textContent=item.date;
+            list.append(heading);
+            previousDate=item.date;
+          }
+          const row=document.createElement('div');
+          row.className='flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 border border-slate-200';
+          const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;
+          check.setAttribute('aria-label','완료');check.onchange=()=>updateClassSchedule(id,'toggle');
+          const title=document.createElement('span');
+          title.className='flex-1 min-w-[120px] text-sm font-semibold'+(item.done?' line-through text-slate-400':'');
+          title.textContent=item.title;
+          const edit=document.createElement('button');edit.className='text-xs font-bold text-indigo-600 px-2 py-1';
+          edit.textContent='수정';edit.onclick=()=>updateClassSchedule(id,'edit');
+          const del=document.createElement('button');del.className='text-xs font-bold text-rose-600 px-2 py-1';
+          del.textContent='삭제';del.onclick=()=>updateClassSchedule(id,'delete');
+          row.append(check,title,edit,del);list.append(row);
+        });
+      }
       const today=document.getElementById('classschedule-today');
       if(today){
         today.replaceChildren();
         const current=getLocalDateKey();
         const upcoming=Object.values(classScheduleItems).filter(v=>v && v.date>=current).sort((a,b)=>a.date.localeCompare(b.date));
         if(!upcoming.length){today.textContent='등록된 오늘·예정 스케줄이 없습니다.';}
-        else upcoming.slice(0,12).forEach(v=>{
+        else upcoming.slice(0,6).forEach(v=>{
           const p=document.createElement('p');
-          p.className='py-2 border-b border-slate-100 text-sm'+(v.done?' line-through text-slate-400':'');
-          const date=document.createElement('span');date.className='text-xs font-extrabold text-indigo-600 mr-2';date.textContent=v.date===current?'오늘':v.date.slice(5);
-          const title=document.createElement('span');title.textContent=(v.done?'✓ ':'• ')+v.title;
+          p.className='py-1.5 border-b border-slate-100 text-[13px] leading-5 flex items-start gap-2'+(v.done?' line-through text-slate-400':'');
+          const date=document.createElement('span');date.className='text-xs font-extrabold text-indigo-600 shrink-0 pt-0.5';date.textContent=v.date===current?'오늘':v.date.slice(5);
+          const title=document.createElement('span');title.className='flex-1 min-w-0 break-words';title.textContent=(v.done?'✓ ':'• ')+v.title;
           p.append(date,title);today.append(p);
         });
-        if(upcoming.length>12){const p=document.createElement('p');p.className='text-xs text-slate-500 mt-2';p.textContent=`외 ${upcoming.length-12}개`;today.append(p);}
+        if(upcoming.length>6){const p=document.createElement('p');p.className='text-xs text-slate-500 mt-2';p.textContent=`외 ${upcoming.length-6}개 일정 · 날짜별 관리에서 전체 보기`;today.append(p);}
       }
     }
     const originalSelectClassForSchedule=selectClass;
