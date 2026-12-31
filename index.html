@@ -795,6 +795,11 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
 
   <button id="auto-clock-menu-reveal" type="button" onclick="exitAutomaticClockPresentation()" aria-label="상단 메뉴 표시" title="상단 메뉴 표시"><i class="fa-solid fa-bars"></i></button>
 
+  <div id="intercom-alert-banner" class="hidden sticky top-0 z-[60] bg-rose-700 text-white px-4 py-3 shadow-xl flex items-center justify-between gap-3" role="alert">
+    <span id="intercom-alert-msg" class="font-extrabold text-sm">🚨 교무실 긴급 호출</span>
+    <div class="flex gap-2 shrink-0"><button onclick="intercomEnableAudio()" class="bg-white/20 px-3 py-1 rounded-lg text-xs font-bold">소리 켜기</button><button onclick="intercomDismissAlert()" class="bg-white/20 px-3 py-1 rounded-lg text-xs font-bold">확인</button></div>
+  </div>
+
   <!-- MAIN CONTAINER -->
   <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1">
 
@@ -880,6 +885,26 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
           </div>
           <div id="classschedule-today" class="text-sm text-slate-600"></div>
         <div class="notifier-edit-grip" data-resize="classschedule" title="끌어서 가로·세로 크기 조절" aria-label="classschedule 크기 조절"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></div></div>
+
+        <!-- CARD 5: SCHOOL OFFICE EMERGENCY & PUSH-TO-TALK -->
+        <div data-id="intercom" id="card-intercom" class="grid-item col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2 mb-3 pb-3 border-b border-slate-100">
+            <span class="drag-handle text-slate-300" title="드래그하여 위치 이동"><i class="fa-solid fa-grip-vertical"></i></span>
+            <h3 class="font-extrabold text-base text-slate-800"><i class="fa-solid fa-tower-broadcast text-rose-600 mr-2"></i>긴급 연락 · 무전기</h3>
+          </div>
+          <p id="intercom-room-label" class="text-xs text-slate-500 mb-3">연결 확인 중</p>
+          <div id="intercom-office-target-wrap" class="hidden mb-3">
+            <label class="text-xs font-bold text-slate-700" for="intercom-target">교무실에서 음성을 보낼 학급</label>
+            <select id="intercom-target" onchange="intercomChangeTarget()" class="block w-full mt-1 border border-indigo-200 rounded-xl px-3 py-2 bg-indigo-50 text-sm font-bold"></select>
+          </div>
+          <button id="intercom-emergency" type="button" onclick="intercomSendEmergency()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl py-3 mb-3 shadow-md"><i class="fa-solid fa-triangle-exclamation mr-2"></i>긴급! 교무실 호출</button>
+          <button id="intercom-unlock" type="button" onclick="intercomEnableAudio()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl py-2 mb-2 text-sm"><i class="fa-solid fa-volume-high mr-1"></i>음성 수신 켜기</button>
+          <button id="intercom-connect" type="button" onclick="intercomConnect()" class="w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold rounded-xl py-2 mb-2 text-sm"><i class="fa-solid fa-link mr-1"></i>무전기 연결 준비</button>
+          <button id="intercom-ptt" type="button" disabled aria-label="누르고 말하기" class="w-full touch-none select-none bg-slate-300 text-slate-600 font-black rounded-xl py-4 text-base shadow transition disabled:opacity-60"><i class="fa-solid fa-microphone mr-2"></i>누르고 말하기</button>
+          <p id="intercom-status" aria-live="polite" class="text-xs text-slate-500 mt-3 min-h-8">교무실 또는 학급 기기에서 음성 수신을 켜세요.</p>
+          <p class="text-[11px] leading-relaxed text-slate-500 mt-2">학교 네트워크 상태와 브라우저 권한에 따라 음성이 연결되지 않을 수 있습니다. 실제 긴급 상황에서는 전화 등 기존 연락 수단을 함께 사용하세요.</p>
+          <div class="notifier-edit-grip" data-resize="intercom" title="끌어서 가로·세로 크기 조절" aria-label="intercom 크기 조절"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></div>
+        </div>
 
       </div>
     </section>
@@ -3922,6 +3947,32 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
         </div>
       </div>
 
+      <!-- SCHOOL-WIDE CLASS SELECTION SETTINGS (teacher dashboard only) -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4" id="school-class-settings-panel">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800"><i class="fa-solid fa-school text-indigo-600 mr-2"></i>접속 학급 선택 설정</h3>
+          <p class="text-xs text-slate-500 mt-1">학급 선택창에 표시할 반 개수와 마지막 접속 학급 자동 선택 대기시간을 설정합니다. 전 학급에 공통 적용됩니다.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="text-xs font-bold text-slate-700">1학년 반 개수
+            <input id="school-grade-count-1" type="number" min="0" max="15" step="1" value="1" class="mt-1 w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="text-xs font-bold text-slate-700">2학년 반 개수
+            <input id="school-grade-count-2" type="number" min="0" max="15" step="1" value="2" class="mt-1 w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="text-xs font-bold text-slate-700">3학년 반 개수
+            <input id="school-grade-count-3" type="number" min="0" max="15" step="1" value="2" class="mt-1 w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="text-xs font-bold text-slate-700">자동 선택 (초)
+            <input id="school-class-auto-seconds" type="number" min="3" max="180" step="1" value="10" class="mt-1 w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="saveSchoolClassSelectionSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl"><i class="fa-solid fa-floppy-disk mr-1.5"></i>공통 설정 저장</button>
+          <span id="school-class-settings-status" class="text-xs text-slate-500" role="status">기본값: 1학년 1반 · 2·3학년 2반 · 자동 선택 10초</span>
+        </div>
+      </div>
+
       <!-- TEACHER CONTROLS GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -4135,6 +4186,11 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
         </div>
       </div>
 
+      <div class="border-t border-indigo-100 pt-3">
+        <span class="text-xs font-extrabold text-indigo-600">교무실</span>
+        <button type="button" id="select-staffroom-btn" onclick="selectClass('교무실')" class="mt-1 w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-building-columns mr-2"></i>교무실 접속</button>
+      </div>
+
       <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
         <input type="text" id="custom-class-input" placeholder="직접 입력 (예: 음악실)" class="border border-slate-300 rounded-xl p-2 text-xs font-semibold w-2/3 outline-none">
         <button onclick="applyCustomClass()" class="bg-indigo-600 text-white font-bold text-xs px-4 py-2 rounded-xl hover:bg-indigo-700">적용</button>
@@ -4237,7 +4293,7 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
       currentTab: "notifier",
       idleTimer: null,
       schoolName: "대창중학교",
-      className: "1학년 3반",
+      className: "1학년 1반",
       selectedTimetableDay: null,
       praiseTemp: 75,
       praiseMsg: "목표 달성 시 학급 보상 지급!",
@@ -8089,13 +8145,115 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
       }
     }
 
+    // School-wide selection settings. Reuse the existing authorized classLayouts branch
+    // under a reserved key, distinct from actual classroom layouts.
+    const SCHOOL_CLASS_SETTINGS_PATH = 'classLayouts/__schoolClassSelectionSettings';
+    const SCHOOL_CLASS_SETTINGS_CACHE = 'daechang_school_class_selection_settings_v1';
+    const DEFAULT_SCHOOL_CLASS_SETTINGS = { grades: [1, 2, 2], autoSeconds: 10 };
+    function normalizeSchoolClassSettings(raw) {
+      const g = raw && Array.isArray(raw.grades) ? raw.grades : DEFAULT_SCHOOL_CLASS_SETTINGS.grades;
+      const grades = [0, 1, 2].map(i => {
+        const n = Number(g[i]);
+        return Number.isInteger(n) && n >= 0 && n <= 15 ? n : DEFAULT_SCHOOL_CLASS_SETTINGS.grades[i];
+      });
+      if (grades.every(n => n === 0)) grades[0] = 1;
+      const t = Number(raw && raw.autoSeconds);
+      return { grades, autoSeconds: Number.isInteger(t) && t >= 3 && t <= 180 ? t : 10 };
+    }
+    let schoolClassSettings = (() => {
+      try { return normalizeSchoolClassSettings(JSON.parse(localStorage.getItem(SCHOOL_CLASS_SETTINGS_CACHE) || 'null')); }
+      catch (_) { return normalizeSchoolClassSettings(null); }
+    })();
+    let schoolClassSettingsRef = null;
+    let schoolClassSettingsListener = null;
+    function getFirstConfiguredClass() {
+      const grade = schoolClassSettings.grades.findIndex(n => n > 0);
+      return grade < 0 ? '1학년 1반' : `${grade + 1}학년 1반`;
+    }
+    function isConfiguredSchoolClass(name) {
+      const match = /^(\d)학년 (\d+)반$/.exec(name || '');
+      if (!match) return true; // Custom rooms such as a music room remain supported.
+      const grade = Number(match[1]), room = Number(match[2]);
+      return grade >= 1 && grade <= 3 && room >= 1 && room <= schoolClassSettings.grades[grade - 1];
+    }
+    function syncSchoolClassSettingsInputs() {
+      schoolClassSettings.grades.forEach((count, i) => {
+        const input = document.getElementById(`school-grade-count-${i + 1}`);
+        if (input) input.value = String(count);
+      });
+      const time = document.getElementById('school-class-auto-seconds');
+      if (time) time.value = String(schoolClassSettings.autoSeconds);
+    }
+    function updateSchoolClassSettings(config, fromRemote = false) {
+      const normalized = normalizeSchoolClassSettings(config);
+      if (JSON.stringify(normalized) === JSON.stringify(schoolClassSettings)) return;
+      schoolClassSettings = normalized;
+      try { localStorage.setItem(SCHOOL_CLASS_SETTINGS_CACHE, JSON.stringify(schoolClassSettings)); } catch (_) {}
+      syncSchoolClassSettingsInputs();
+      renderClassModalButtons();
+      if (startupClassSelectionTimer) {
+        const saved = localStorage.getItem('daechang_last_class');
+        clearStartupClassSelectionTimer();
+        if (saved) startStartupClassReselection(saved);
+      }
+      if (fromRemote) {
+        const status = document.getElementById('school-class-settings-status');
+        if (status) status.textContent = '학교 공통 설정이 동기화되었습니다.';
+      }
+    }
+    function attachSchoolClassSettings() {
+      if (schoolClassSettingsRef || !firebaseAuth.currentUser) return;
+      schoolClassSettingsRef = firebaseDb.ref(SCHOOL_CLASS_SETTINGS_PATH);
+      schoolClassSettingsListener = snapshot => {
+        if (snapshot.exists()) updateSchoolClassSettings(snapshot.val(), true);
+        else syncSchoolClassSettingsInputs();
+      };
+      schoolClassSettingsRef.on('value', schoolClassSettingsListener, error => {
+        console.warn('공통 학급 설정 불러오기 실패:', error);
+        const status = document.getElementById('school-class-settings-status');
+        if (status) status.textContent = '공통 설정을 불러오지 못했습니다. Firebase 규칙을 확인하세요.';
+      });
+    }
+    firebaseAuth.onAuthStateChanged(user => { if (user) attachSchoolClassSettings(); });
+    window.addEventListener('pagehide', () => {
+      if (schoolClassSettingsRef && schoolClassSettingsListener) schoolClassSettingsRef.off('value', schoolClassSettingsListener);
+      schoolClassSettingsRef = null;
+    });
+    async function saveSchoolClassSelectionSettings() {
+      if (!state.isTeacherAuthenticated) { showToast('교사 인증 후 변경할 수 있습니다.', true); return; }
+      const grades = [1, 2, 3].map(i => Number(document.getElementById(`school-grade-count-${i}`).value));
+      const seconds = Number(document.getElementById('school-class-auto-seconds').value);
+      if (grades.some(n => !Number.isInteger(n) || n < 0 || n > 15) || grades.every(n => n === 0)) {
+        showToast('학년별 반 개수는 0~15개이며, 적어도 한 반은 필요합니다.', true); return;
+      }
+      if (!Number.isInteger(seconds) || seconds < 3 || seconds > 180) {
+        showToast('자동 선택 시간은 3~180초 사이의 정수로 입력하세요.', true); return;
+      }
+      const status = document.getElementById('school-class-settings-status');
+      if (status) status.textContent = '학교 공통 설정 저장 중...';
+      try {
+        if (!firebaseAuth.currentUser) throw new Error('Firebase 로그인 연결을 확인해 주세요.');
+        const value = { grades, autoSeconds: seconds };
+        await firebaseDb.ref(SCHOOL_CLASS_SETTINGS_PATH).set(value);
+        updateSchoolClassSettings(value);
+        if (status) status.textContent = '학교 공통 설정 저장 완료';
+        showToast('학급 수와 자동 선택 시간이 저장되었습니다.');
+      } catch (err) {
+        if (status) status.textContent = '설정 저장 실패 (Firebase 연결·권한 확인)';
+        showToast('설정 저장 실패: ' + (err.message || err.code || '연결 오류'), true);
+      }
+    }
+
     // CLASS SELECTION MODAL FUNCTIONS
     function renderClassModalButtons() {
       [1, 2, 3].forEach(grade => {
         const container = document.getElementById(`class-buttons-grade-${grade}`);
         if (!container) return;
         let html = '';
-        for (let c = 1; c <= 5; c++) {
+        const configuredCount = schoolClassSettings.grades[grade - 1];
+        const gradeRow = container.parentElement;
+        if (gradeRow) gradeRow.classList.toggle('hidden', configuredCount === 0);
+        for (let c = 1; c <= configuredCount; c++) {
           const clsName = `${grade}학년 ${c}반`;
           const isSelected = state.className === clsName;
           const btnClass = isSelected 
@@ -8139,25 +8297,26 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
 
       const guideText = document.querySelector('#class-select-modal p.text-xs.text-slate-500.font-medium');
       const originalGuide = guideText ? guideText.innerText : '';
-      let secondsLeft = 60;
+      const targetClass = isConfiguredSchoolClass(savedClass) ? savedClass : getFirstConfiguredClass();
+      let secondsLeft = schoolClassSettings.autoSeconds;
 
       const updateGuide = () => {
         if (guideText) {
-          guideText.innerText = `마지막 사용 학급은 [${savedClass}]입니다. 다른 학급을 선택할 수 있으며, 선택하지 않으면 ${secondsLeft}초 후 [${savedClass}]으로 자동 선택됩니다.`;
+          guideText.innerText = `마지막 사용 학급은 [${savedClass}]입니다. 다른 학급을 선택할 수 있으며, 선택하지 않으면 ${secondsLeft}초 후 [${targetClass}]으로 자동 선택됩니다.`;
         }
       };
 
       updateGuide();
       startupClassCountdownTimer = setInterval(() => {
-        secondsLeft -= 1;
+        secondsLeft = Math.max(0, secondsLeft - 1);
         updateGuide();
       }, 1000);
 
       startupClassSelectionTimer = setTimeout(() => {
         clearStartupClassSelectionTimer();
         if (guideText) guideText.innerText = originalGuide;
-        selectClass(savedClass, true);
-      }, 60000);
+        selectClass(targetClass, true);
+      }, schoolClassSettings.autoSeconds * 1000);
     }
 
     function selectClass(newClassName, isAutoSelection = false) {
@@ -8288,7 +8447,7 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
 
 
     // Isolated per-class notifier layout synchronization. No existing data paths are changed.
-    const notifierLayoutIds=['timetable','todo','classschedule','praise'];
+    const notifierLayoutIds=['timetable','todo','classschedule','praise','intercom'];
     let notifierLayoutRef=null, notifierLayoutListener=null, notifierLayoutClass=null;
     let notifierLayoutLoaded=false, notifierLayoutApplying=false;
     let notifierLayoutDirty=false, notifierLayoutSaving=false;
@@ -8593,6 +8752,7 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
         scheduleCard.classList.remove('col-span-1','col-span-2');
         scheduleCard.classList.add(state.cardSizes.classschedule === 'col-span-2' ? 'col-span-2' : 'col-span-1');
       }
+      syncSchoolClassSettingsInputs();
       renderAll();
       initDragAndDrop();
       updateDateTime();
@@ -8685,5 +8845,257 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
       </div>
     </div>
   </div>
+<script>
+/* Daechang intercom add-on: separate Firebase signaling; no changes to existing classroom data. */
+(() => {
+  'use strict';
+  const ROOT = 'intercom/v1';
+  const STAFF = '교무실';
+  const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+  const myId = 'terminal_' + Math.random().toString(36).slice(2,12);
+  let activeRoom = '', alertsRef = null, callsRef = null;
+  let alertHandler = null, callHandler = null;
+  let activePeer = null, localStream = null, callRef = null, candidateRef = null, callCandidateCallback = null;
+  let answerRef = null, answerHandler = null, pendingAnswerCandidates = [];
+  let autoPlayUnlocked = false, pttDown = false;
+  let inboundPeer = null, inboundCallRef = null, inboundCandidatesRef = null, inboundCandidateCallback = null;
+  let audioEl = null, ringtoneCtx = null;
+  const $ = id => document.getElementById(id);
+  const key = name => String(name||'').replace(/[^a-zA-Z0-9가-힣]/g,'_');
+  const roomName = () => (typeof state !== 'undefined' && state.className) || '';
+  const online = () => typeof firebaseAuth !== 'undefined' && firebaseAuth.currentUser && typeof firebaseDb !== 'undefined';
+  const status = msg => { const e=$('intercom-status'); if(e)e.textContent=msg; };
+  function buzz() {
+    try {
+      if (!ringtoneCtx) ringtoneCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(ringtoneCtx.state==='suspended')ringtoneCtx.resume().catch(()=>{});
+      const o=ringtoneCtx.createOscillator(), g=ringtoneCtx.createGain();
+      o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,ringtoneCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.15,ringtoneCtx.currentTime+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,ringtoneCtx.currentTime+.35);
+      o.connect(g);g.connect(ringtoneCtx.destination);o.start();o.stop(ringtoneCtx.currentTime+.36);
+    }catch(_){}
+  }
+  function updateTargets() {
+    const staff=roomName()===STAFF;
+    $('intercom-office-target-wrap')?.classList.toggle('hidden', !staff);
+    if($('intercom-emergency'))$('intercom-emergency').classList.toggle('hidden',staff);
+    const target=$('intercom-target');
+    if(target){
+      const previous=target.value;
+      target.replaceChildren();
+      const grades=typeof schoolClassSettings!=='undefined'?schoolClassSettings.grades:[1,2,2];
+      grades.forEach((count,grade)=>{for(let c=1;c<=count;c++){
+        const opt=document.createElement('option');opt.value=`${grade+1}학년 ${c}반`;opt.textContent=opt.value;target.append(opt);
+      }});
+      if([...target.options].some(o=>o.value===previous))target.value=previous;
+    }
+    const label=$('intercom-room-label');
+    if(label)label.textContent=staff?'교무실 모드 · 대상을 선택한 뒤 음성을 보낼 수 있습니다.':`${roomName()||'학급'} → 교무실 · 학생도 버튼을 누르고 말할 수 있습니다.`;
+    // 학급 학생도 첫 터치로 연결을 요청할 수 있도록 말하기 버튼을 활성화합니다.
+    const speak=$('intercom-ptt');
+    if(speak && !staff && !activePeer){
+      speak.disabled=false;
+      speak.classList.remove('bg-slate-300','text-slate-600');
+      speak.classList.add('bg-indigo-600','text-white');
+      speak.innerHTML='<i class="fa-solid fa-microphone mr-2"></i>누르고 말하기';
+      speak.title='처음 누를 때 교무실 무전기 연결을 시도합니다. 연결 후 다시 누르면 말할 수 있습니다.';
+    }
+  }
+  function targetName(){return roomName()===STAFF?($('intercom-target')?.value||''):STAFF;}
+  function ensureSoundElement(){
+    if(!audioEl){audioEl=document.createElement('audio');audioEl.autoplay=true;audioEl.playsInline=true;audioEl.style.display='none';document.body.append(audioEl);}
+    return audioEl;
+  }
+  async function unlockAudio(){
+    autoPlayUnlocked=true;
+    try {
+      const ctx=ringtoneCtx||new (window.AudioContext||window.webkitAudioContext)();ringtoneCtx=ctx;
+      await ctx.resume();
+      const source=ctx.createOscillator(), gain=ctx.createGain();gain.gain.value=0;
+      source.connect(gain);gain.connect(ctx.destination);source.start();source.stop(ctx.currentTime+.01);
+      const audio=ensureSoundElement();if(audio.srcObject)await audio.play();
+      const b=$('intercom-unlock');if(b){b.innerHTML='<i class="fa-solid fa-volume-high mr-1"></i>음성 수신 준비됨';b.classList.add('bg-emerald-100','text-emerald-800');}
+      status('음성 수신이 준비되었습니다. 상대 기기에서도 수신을 켜 주세요.');
+    }catch(e){status('음성 재생 권한이 제한될 수 있습니다. 수신 버튼을 다시 눌러 주세요.');}
+  }
+  function cleanupCaller(){
+    pttDown=false;
+    try{if(activePeer){activePeer.close();}}catch(_){} activePeer=null;
+    if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+    if(candidateRef&&callCandidateCallback)candidateRef.off('child_added',callCandidateCallback);
+    candidateRef=null;callCandidateCallback=null;
+    if(answerRef&&answerHandler)answerRef.off('value',answerHandler);
+    answerRef=null;answerHandler=null;pendingAnswerCandidates=[];
+    if(callRef){const old=callRef;callRef=null;old.remove().catch(()=>{});}
+    const btn=$('intercom-ptt');if(btn){
+      const classroom=roomName()!==STAFF;
+      btn.disabled=!classroom;
+      btn.classList.remove('bg-rose-600','text-white','bg-indigo-600','bg-slate-300','text-slate-600');
+      btn.classList.add(classroom?'bg-indigo-600':'bg-slate-300',classroom?'text-white':'text-slate-600');
+      btn.innerHTML='<i class="fa-solid fa-microphone mr-2"></i>누르고 말하기';
+    }
+  }
+  function cleanupReceiver(){
+    if(inboundPeer){try{inboundPeer.close();}catch(_){} inboundPeer=null;}
+    if(inboundCandidatesRef&&inboundCandidateCallback)inboundCandidatesRef.off('child_added',inboundCandidateCallback);
+    inboundCandidatesRef=null;inboundCandidateCallback=null;inboundCallRef=null;
+    if(audioEl)audioEl.srcObject=null;
+  }
+  function offRoom(){
+    if(alertsRef&&alertHandler)alertsRef.off('child_added',alertHandler);
+    if(callsRef&&callHandler)callsRef.off('child_added',callHandler);
+    alertsRef=null;callsRef=null;alertHandler=null;callHandler=null;
+    cleanupCaller();cleanupReceiver();
+  }
+  function setIncomingSound(stream){
+    const a=ensureSoundElement();a.srcObject=stream;a.play().then(()=>status('상대 음성 수신 중 · 수신 중 소리가 들립니다.')).catch(()=>status('상대가 연결되었습니다. 「음성 수신 켜기」를 눌러 주세요.'));
+  }
+  async function handleInbound(snapshot){
+    if(!online()||!snapshot.exists()||snapshot.key===myId||inboundPeer)return;
+    const v=snapshot.val();
+    if(!v||v.from===myId||!v.offer||Date.now()-(v.createdAt||0)>90000)return;
+    const roomAtStart=activeRoom;inboundCallRef=snapshot.ref;
+    let peer=null;
+    try{
+      peer=new RTCPeerConnection(ICE);inboundPeer=peer;
+      peer.ontrack=e=>{if(e.streams?.[0])setIncomingSound(e.streams[0]);};
+      peer.onicecandidate=e=>{if(e.candidate&&inboundPeer===peer) snapshot.ref.child('answerCandidates').push(e.candidate.toJSON()).catch(()=>{});};
+      peer.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(peer.connectionState) && inboundPeer===peer){cleanupReceiver();}};
+      await peer.setRemoteDescription(new RTCSessionDescription(v.offer));
+      const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+      if(activeRoom!==roomAtStart){cleanupReceiver();return;}
+      await snapshot.ref.child('answer').set({type:answer.type,sdp:answer.sdp});
+      inboundCandidatesRef=snapshot.ref.child('offerCandidates');
+      inboundCandidateCallback=snap=>{const c=snap.val();if(c&&inboundPeer===peer)peer.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});};
+      inboundCandidatesRef.on('child_added',inboundCandidateCallback);
+      status(`${v.fromRoom||'학급'} 무전기 연결됨 · 상대가 누르고 말하면 음성이 들립니다.`);
+      const onDelete=ss=>{if(!ss.exists()&&inboundCallRef===snapshot.ref){snapshot.ref.off('value',onDelete);cleanupReceiver();status('상대 무전기 연결이 종료되었습니다.');}};
+      snapshot.ref.on('value',onDelete);
+    }catch(e){console.warn('무전기 수신 연결 실패',e);if(inboundPeer===peer)cleanupReceiver();status('음성 수신 연결 실패: '+(e.message||e));}
+  }
+  function initRoom(){
+    if(!online())return;
+    const room=roomName();if(!room)return;
+    updateTargets();
+    if(activeRoom===room && alertsRef && callsRef)return;
+    offRoom();activeRoom=room;
+    const since=Date.now()-4000;
+    const keyRoom=key(room);
+    alertsRef=firebaseDb.ref(`${ROOT}/alerts/${keyRoom}`).limitToLast(25);
+    alertHandler=snap=>{
+      const v=snap.val();if(!v || v.from===myId || (v.createdAt||0)<since || v.kind!=='emergency')return;
+      buzz();
+      const who=String(v.fromRoom||'학급');
+      status(`🚨 ${who}에서 긴급 호출! ${new Date(v.createdAt).toLocaleTimeString('ko-KR')}`);
+      const banner=$('intercom-alert-banner');if(banner){banner.classList.remove('hidden');$('intercom-alert-msg').textContent=`🚨 ${who} 긴급 호출 · ${new Date(v.createdAt).toLocaleTimeString('ko-KR')}`;}
+      try{showToast(`🚨 ${who}에서 교무실 긴급 호출!`,true);}catch(_){}
+    };
+    alertsRef.on('child_added',alertHandler,()=>status('긴급 알림 수신 권한을 확인해 주세요.'));
+    callsRef=firebaseDb.ref(`${ROOT}/calls/${keyRoom}`);
+    callHandler=snap=>{handleInbound(snap);};
+    callsRef.on('child_added',callHandler,()=>status('무전기 수신 권한을 확인해 주세요.'));
+    status(room===STAFF?'교무실 긴급 호출 수신 대기 중':'교무실로 긴급 호출 또는 음성을 보낼 수 있습니다.');
+  }
+  async function sendEmergency(){
+    if(roomName()===STAFF)return;
+    if(!online()){status('Firebase 연결 후 긴급 버튼을 사용할 수 있습니다.');return;}
+    const btn=$('intercom-emergency');if(btn)btn.disabled=true;
+    try{
+      await firebaseDb.ref(`${ROOT}/alerts/${key(STAFF)}`).push({kind:'emergency',from:myId,fromRoom:roomName(),createdAt:firebase.database.ServerValue.TIMESTAMP});
+      status('🚨 교무실로 긴급 호출을 전송했습니다. 전화 등 기존 연락 수단도 함께 사용하세요.');
+      try{showToast('교무실로 긴급 호출을 전송했습니다.');}catch(_){}
+    }catch(e){status('긴급 호출 전송 실패: '+(e.message||e));}
+    finally{if(btn)btn.disabled=false;}
+  }
+  async function connect(){
+    if(!online()){status('Firebase 로그인 상태를 확인해 주세요.');return;}
+    const dest=targetName();if(!dest){status('보낼 학급을 선택해 주세요.');return;}
+    const wasHolding=pttDown;
+    cleanupCaller();
+    pttDown=wasHolding;
+    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){status('브라우저가 마이크/WebRTC를 지원하지 않습니다.');return;}
+    const ownRoom=roomName(),destKey=key(dest),statusRef=firebaseDb.ref(`${ROOT}/calls/${destKey}`).push();
+    const btn=$('intercom-connect');if(btn)btn.disabled=true;
+    status(`🎙️ 마이크 권한 요청 및 ${dest} 연결 중...`);
+    let peer=null;
+    try{
+      localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      localStream.getAudioTracks().forEach(track=>track.enabled=false);
+      peer=new RTCPeerConnection(ICE);activePeer=peer;callRef=statusRef;
+      localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+      peer.onicecandidate=e=>{if(e.candidate && callRef===statusRef)statusRef.child('offerCandidates').push(e.candidate.toJSON()).catch(()=>{});};
+      peer.onconnectionstatechange=()=>{
+        if(activePeer!==peer)return;
+        if(peer.connectionState==='connected'){
+          const p=$('intercom-ptt');if(p){p.disabled=false;p.classList.remove('bg-slate-300','text-slate-600');p.classList.add('bg-indigo-600','text-white');}
+          // 연결 대기 중에도 버튼을 계속 누르고 있었다면 즉시 송신합니다.
+          if(pttDown)ptt(true);
+          status(`${dest} 연결됨 · 마이크 버튼을 누르고 있는 동안만 말이 전달됩니다.`);
+        } else if(['failed','closed','disconnected'].includes(peer.connectionState)){
+          cleanupCaller();status('무전기 연결이 끊겼습니다. 다시 연결해 주세요.');
+        }
+      };
+      const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+      await statusRef.set({from:myId,fromRoom:ownRoom,toRoom:dest,createdAt:firebase.database.ServerValue.TIMESTAMP,offer:{type:offer.type,sdp:offer.sdp}});
+      statusRef.onDisconnect().remove().catch(()=>{});
+      candidateRef=statusRef.child('answerCandidates');
+      callCandidateCallback=snap=>{
+        const c=snap.val();if(!c || activePeer!==peer)return;
+        if(!peer.remoteDescription){pendingAnswerCandidates.push(c);return;}
+        peer.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+      };
+      candidateRef.on('child_added',callCandidateCallback);
+      answerRef=statusRef.child('answer');
+      answerHandler=async snap=>{const answer=snap.val();if(!answer||activePeer!==peer||peer.currentRemoteDescription)return;
+        try{
+          await peer.setRemoteDescription(new RTCSessionDescription(answer));
+          const queued=pendingAnswerCandidates.splice(0);
+          for(const c of queued)await peer.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+        }catch(e){status('무전기 응답 처리 실패');}
+      };
+      answerRef.on('value',answerHandler);
+      setTimeout(()=>{if(activePeer===peer && peer.connectionState!=='connected'){status('상대 연결 대기 중 · 상대 기기가 켜져 있는지 확인해 주세요.');}},10000);
+    }catch(e){console.warn('무전기 연결 실패',e);cleanupCaller();status('무전기 연결 실패: '+(e.message||e));}
+    finally{if(btn)btn.disabled=false;}
+  }
+  function ptt(pressed){
+    pttDown=pressed;
+    if(!activePeer||activePeer.connectionState!=='connected'||!localStream){
+      // 학급에서는 별도 연결 준비 버튼을 찾지 않아도 첫 터치로 교무실에 연결합니다.
+      if(pressed && roomName()!==STAFF && !activePeer && !localStream && !$('intercom-connect')?.disabled){
+        status('교무실 음성 연결을 준비하는 중입니다. 마이크 권한을 허용해 주세요.');
+        connect();
+      }
+      return;
+    }
+    localStream.getAudioTracks().forEach(t=>t.enabled=pressed);
+    const b=$('intercom-ptt');if(b){b.classList.toggle('bg-rose-600',pressed);b.classList.toggle('bg-indigo-600',!pressed);b.textContent=pressed?'🔴 말하는 중 · 놓으면 종료':'🎙️ 누르고 말하기';}
+  }
+  function targetChanged(){cleanupCaller();status('대상이 변경되었습니다. 「무전기 연결 준비」를 다시 눌러 주세요.');}
+  function dismissAlert(){const b=$('intercom-alert-banner');if(b)b.classList.add('hidden');}
+  function attach(){
+    const btn=$('intercom-ptt');if(btn){
+      btn.addEventListener('pointerdown',e=>{if(btn.disabled)return;e.preventDefault();btn.setPointerCapture(e.pointerId);ptt(true);});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,()=>ptt(false)));
+      window.addEventListener('blur',()=>ptt(false));
+      btn.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();ptt(true);}});
+      btn.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();ptt(false);}});
+    }
+    updateTargets();
+    if(typeof firebaseAuth!=='undefined')firebaseAuth.onAuthStateChanged(user=>{if(user)initRoom();else offRoom();});
+    const select=window.selectClass;
+    window.selectClass=function(...args){const result=select.apply(this,args);updateTargets();initRoom();return result;};
+    window.addEventListener('pagehide',offRoom);
+    setInterval(()=>{if(online() && (activeRoom!==roomName()||!alertsRef))initRoom();},4500);
+  }
+  window.intercomSendEmergency=sendEmergency;
+  window.intercomEnableAudio=unlockAudio;
+  window.intercomConnect=connect;
+  window.intercomChangeTarget=targetChanged;
+  window.intercomDismissAlert=dismissAlert;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach);else attach();
+})();
+</script>
 </body>
 </html>
