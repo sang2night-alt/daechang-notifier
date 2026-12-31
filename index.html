@@ -574,6 +574,142 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
     body.auto-clock-presentation #dday-register-panel { display: none !important; }
 
 
+
+    /* 헤더 실제 배치를 한 줄의 세 영역으로 고정: 학교/연동 | 9개 메뉴 | 시계/전체화면 */
+    header > .compact-header-row {
+      display: grid !important;
+      grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+      grid-template-rows: 1fr !important;
+      align-items: center !important;
+      gap: clamp(3px, .65vw, 9px) !important;
+      max-width: 100% !important;
+      padding: 6px clamp(5px, 1vw, 14px) !important;
+      min-width: 0;
+    }
+    header > .compact-header-row > div:first-child {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      display: flex;
+      align-items: center;
+      gap: 5px !important;
+      min-width: 0;
+      width: max-content;
+    }
+    header > .compact-header-row > div:first-child > div:last-child { min-width: 0; }
+    header > .compact-header-row > div:first-child > div:last-child > div {
+      display: flex;
+      flex-wrap: nowrap !important;
+      align-items: center;
+      gap: 4px !important;
+    }
+    header > .compact-header-row h1 { font-size: clamp(12px, 1.3vw, 18px) !important; white-space: nowrap; }
+    header > .compact-header-row > nav {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      display: grid !important;
+      grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+      gap: clamp(1px, .3vw, 5px) !important;
+      padding: 3px !important;
+      margin: 0 !important;
+      border-radius: 10px;
+      overflow: hidden !important;
+      scroll-snap-type: none !important;
+    }
+    header > .compact-header-row nav button {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      height: 32px;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 7px;
+      font-size: 0 !important;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    header > .compact-header-row nav button i {
+      font-size: clamp(12px, 1.5vw, 19px) !important;
+      line-height: 1 !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+    header #teacher-tab-text,
+    header #current-class-label,
+    header #current-date-time,
+    header #sync-channel-label,
+    header #clock-fullscreen-toggle-text { display: none !important; }
+    header #header-class-badge,
+    header #sync-status-indicator,
+    header #clock-fullscreen-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 29px;
+      min-height: 30px;
+      padding: 5px !important;
+      white-space: nowrap;
+    }
+    header #header-class-badge i,
+    header #clock-fullscreen-toggle i { margin: 0 !important; }
+    header #header-class-badge .fa-chevron-down { margin-left: 4px !important; }
+    header #sync-status-dot { margin-right: 0 !important; }
+    header #sync-status-indicator .fa-rotate { margin-left: 4px !important; }
+    header > .compact-header-row > div.ml-auto {
+      grid-column: 3 !important;
+      grid-row: 1 !important;
+      display: flex;
+      align-items: center;
+      width: max-content !important;
+      margin: 0 !important;
+      gap: 4px !important;
+      white-space: nowrap;
+    }
+    header #clock-auto-countdown {
+      font-size: 0 !important;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px !important;
+      white-space: nowrap;
+    }
+    header #clock-auto-countdown > i { font-size: 13px !important; margin: 0 !important; }
+    header #clock-auto-countdown-time { font-size: 12px !important; }
+    @media (max-width: 760px) {
+      header > .compact-header-row { gap: 3px !important; padding: 5px 4px !important; }
+      header > .compact-header-row > div:first-child > div:first-child { padding: 4px !important; }
+      header > .compact-header-row > div:first-child > div:first-child i { font-size: 14px !important; }
+      header > .compact-header-row h1 { font-size: clamp(10px, 1.8vw, 13px) !important; letter-spacing: -.5px; }
+      header #header-class-badge, header #sync-status-indicator, header #clock-fullscreen-toggle {
+        min-width: 23px !important; min-height: 27px !important; padding: 3px !important;
+      }
+      header #clock-auto-countdown { min-height: 27px !important; padding: 3px !important; gap: 2px; }
+      header #clock-auto-countdown-time { font-size: 10px !important; }
+      header > .compact-header-row nav { padding: 2px !important; gap: 1px !important; }
+      header > .compact-header-row nav button { height: 27px; }
+      header > .compact-header-row nav button i { font-size: clamp(10px, 2.5vw, 14px) !important; }
+    }
+    @media (max-width: 480px) {
+      header > .compact-header-row > div:first-child > div:first-child { display: none !important; }
+      header > .compact-header-row #header-class-badge .fa-chevron-down { display: none !important; }
+      header > .compact-header-row #sync-status-indicator .fa-rotate { display: none !important; }
+      header > .compact-header-row h1 { font-size: 10px !important; }
+      header > .compact-header-row nav button { height: 25px; }
+      header > .compact-header-row nav button i { font-size: clamp(9px, 2.8vw, 13px) !important; }
+      header > .compact-header-row #clock-auto-countdown > i { display: none !important; }
+      header > .compact-header-row #clock-auto-countdown-time { font-size: 10px !important; }
+    }
+    @media (max-width: 355px) {
+      header > .compact-header-row h1 { display: none !important; }
+      header > .compact-header-row nav button { height: 24px; }
+      header > .compact-header-row nav button i { font-size: 10px !important; }
+      header > .compact-header-row #clock-auto-countdown-time { font-size: 9px !important; }
+    }
   </style>
 
   <!-- PWA -->
@@ -589,7 +725,7 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
 
   <!-- HEADER -->
   <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-40 border-b border-indigo-800">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-nowrap justify-between items-center gap-3 compact-header-row">
       
       <!-- Brand & Classroom Picker -->
       <div class="flex items-center space-x-3">
@@ -600,14 +736,14 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
           <div class="flex items-center flex-wrap xl:flex-nowrap gap-x-2 gap-y-1">
             <h1 class="text-base sm:text-xl font-black tracking-tight text-white">대창중학교</h1>
             <!-- Classroom Selector Button -->
-            <button onclick="openClassSelectModal()" id="header-class-badge" class="bg-indigo-900/90 hover:bg-indigo-950 text-yellow-300 text-xs px-2.5 py-1 rounded-lg font-extrabold transition flex items-center border border-indigo-500/40 shadow-sm" title="클릭하여 교실/학급 변경">
+            <button onclick="openClassSelectModal()" id="header-class-badge" aria-label="학급 선택 및 변경" class="bg-indigo-900/90 hover:bg-indigo-950 text-yellow-300 text-xs px-2.5 py-1 rounded-lg font-extrabold transition flex items-center border border-indigo-500/40 shadow-sm" title="클릭하여 교실/학급 변경">
               <i class="fa-solid fa-chalkboard-user mr-1.5 text-yellow-400"></i>
               <span id="current-class-label">1학년 3반</span>
               <i class="fa-solid fa-chevron-down ml-1.5 text-[10px] text-indigo-300"></i>
             </button>
             <span id="current-date-time" class="text-xs text-indigo-200 whitespace-nowrap">--월 --일 (요일) --:--</span>
             <!-- Sync Indicator & Test Button -->
-            <button onclick="testSyncConnection()" id="sync-status-indicator" class="flex items-center text-xs text-emerald-300 hover:text-white font-medium bg-indigo-800/80 hover:bg-indigo-900 px-2.5 py-0.5 rounded-lg border border-indigo-500/40 transition cursor-pointer" title="클릭하여 실시간 연동 신호 테스트">
+            <button onclick="testSyncConnection()" id="sync-status-indicator" aria-label="실시간 연결 상태 확인 및 테스트" class="flex items-center text-xs text-emerald-300 hover:text-white font-medium bg-indigo-800/80 hover:bg-indigo-900 px-2.5 py-0.5 rounded-lg border border-indigo-500/40 transition cursor-pointer" title="클릭하여 실시간 연동 신호 테스트">
               <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
               <span id="sync-channel-label">1-3반 실시간 연동 중</span>
               <i class="fa-solid fa-rotate ml-1.5 text-[10px] opacity-75"></i>
@@ -616,42 +752,43 @@ header nav button { padding-top: .34rem !important; padding-bottom: .34rem !impo
         </div>
       </div>
 
-      <div class="ml-auto flex items-center gap-2">
-        <span id="clock-auto-countdown" class="bg-indigo-900/90 text-indigo-100 text-xs sm:text-sm px-3 py-2 rounded-xl font-bold border border-indigo-500/40 tabular-nums" title="아무 조작이 없으면 시계 화면으로 자동 전환됩니다.">
-          <i class="fa-solid fa-hourglass-half mr-1.5 text-yellow-300"></i>시계 자동전환 <span id="clock-auto-countdown-time">03:00</span>
-        </span>
-        <button id="clock-fullscreen-toggle" onclick="toggleClassroomFullscreen()" class="bg-indigo-900/90 hover:bg-indigo-950 text-white text-xs sm:text-sm px-3.5 py-2 rounded-xl font-extrabold transition shadow-sm flex items-center border border-indigo-500/40" title="전체화면 전환">
-          <i class="fa-solid fa-expand mr-1.5"></i><span id="clock-fullscreen-toggle-text">전체화면</span>
-        </button>
-      </div>
-
-      <!-- Main Navigation Tabs -->
       <nav class="flex items-center bg-indigo-800/80 p-1.5 rounded-2xl border border-indigo-600/60 shadow-inner space-x-1">
-        <button id="tab-btn-notifier" onclick="switchTab('notifier')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold bg-white text-indigo-700 shadow transition flex items-center">
+        <button id="tab-btn-notifier" title="스마트 알리미" aria-label="스마트 알리미" onclick="switchTab('notifier')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold bg-white text-indigo-700 shadow transition flex items-center">
           <i class="fa-solid fa-bullhorn mr-1.5"></i> 스마트 알리미
         </button>
-        <button id="tab-btn-classschedule" onclick="switchTab('classschedule')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center"><i class="fa-solid fa-calendar-check mr-1.5"></i> 우리반 스케줄</button>
-        <button id="tab-btn-clock" onclick="switchTab('clock')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-classschedule" title="우리반 스케줄" aria-label="우리반 스케줄" onclick="switchTab('classschedule')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center"><i class="fa-solid fa-calendar-check mr-1.5"></i> 우리반 스케줄</button>
+        <button id="tab-btn-clock" title="시계" aria-label="시계" onclick="switchTab('clock')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
           <i class="fa-solid fa-clock mr-1.5"></i> 시계
         </button>
-        <button id="tab-btn-meal" onclick="switchTab('meal')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-meal" title="급식 식단" aria-label="급식 식단" onclick="switchTab('meal')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
           <i class="fa-solid fa-utensils mr-1.5"></i> 급식 식단
         </button>
-        <button id="tab-btn-mood" onclick="switchTab('mood')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-mood" title="오늘의 기분" aria-label="오늘의 기분" onclick="switchTab('mood')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
           <i class="fa-solid fa-face-smile mr-1.5"></i> 오늘의 기분
         </button>
-        <button id="tab-btn-gamecenter" onclick="switchTab('gamecenter')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-gamecenter" title="게임센터" aria-label="게임센터" onclick="switchTab('gamecenter')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
           <i class="fa-solid fa-gamepad mr-1.5 text-yellow-300"></i> 게임센터
         </button>
-        <button id="tab-btn-rollingpaper" onclick="switchTab('rollingpaper')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center"><i class="fa-solid fa-envelope-open-text mr-1.5"></i> 롤링페이퍼</button>
-        <button id="tab-btn-academic" onclick="switchTab('academic')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-rollingpaper" title="롤링페이퍼" aria-label="롤링페이퍼" onclick="switchTab('rollingpaper')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center"><i class="fa-solid fa-envelope-open-text mr-1.5"></i> 롤링페이퍼</button>
+        <button id="tab-btn-academic" title="학사일정표" aria-label="학사일정표" onclick="switchTab('academic')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-indigo-100 hover:bg-indigo-700/80 transition flex items-center">
           <i class="fa-solid fa-calendar-days mr-1.5"></i> 학사일정표
         </button>
-        <button id="tab-btn-teacher" onclick="switchTab('teacher')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-yellow-300 hover:bg-indigo-700/80 transition flex items-center">
+        <button id="tab-btn-teacher" title="교사 대시보드" aria-label="교사 대시보드" onclick="switchTab('teacher')" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl font-bold text-yellow-300 hover:bg-indigo-700/80 transition flex items-center">
           <i id="teacher-tab-icon" class="fa-solid fa-lock mr-1.5"></i>
           <span id="teacher-tab-text">교사 대시보드</span>
         </button>
       </nav>
+
+      <div class="ml-auto flex items-center gap-2">
+        <span id="clock-auto-countdown" class="bg-indigo-900/90 text-indigo-100 text-xs sm:text-sm px-3 py-2 rounded-xl font-bold border border-indigo-500/40 tabular-nums" title="아무 조작이 없으면 시계 화면으로 자동 전환됩니다.">
+          <i class="fa-solid fa-hourglass-half mr-1.5 text-yellow-300"></i>시계 자동전환 <span id="clock-auto-countdown-time">03:00</span>
+        </span>
+        <button id="clock-fullscreen-toggle" aria-label="전체화면 전환" onclick="toggleClassroomFullscreen()" class="bg-indigo-900/90 hover:bg-indigo-950 text-white text-xs sm:text-sm px-3.5 py-2 rounded-xl font-extrabold transition shadow-sm flex items-center border border-indigo-500/40" title="전체화면 전환">
+          <i class="fa-solid fa-expand mr-1.5"></i><span id="clock-fullscreen-toggle-text">전체화면</span>
+        </button>
+      </div>
+
+
 
     </div>
   </header>
